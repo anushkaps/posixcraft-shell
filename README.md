@@ -1,27 +1,24 @@
 # POSIX Unix Shell in C
 
-A fully-functional Unix shell built from scratch in C, implementing **process management, job control, pipelines, signal handling, and persistent command history** — similar in behavior to a simplified `bash`.
-
-This project demonstrates **real operating-system level programming**, including process groups, terminal control, inter-process communication, and signal-safe design.
+A fully functional Unix shell built from scratch in C, implementing process
+management, job control, pipelines, signal handling, and persistent command history.
 
 ## TL;DR — Why This Project Matters
 
-- Built a **POSIX-compliant Unix shell** from scratch in C
-- Supports **foreground & background job control** (`fg`, `bg`, `Ctrl-C`, `Ctrl-Z`)
-- Implements **pipelines, redirection, and sequential execution**
-- Uses **process groups + terminal control** (`setpgid`, `tcsetpgrp`)
-- Handles **signals safely** with `sigaction`
-- Includes **persistent command history** across sessions
-- Written with strict compiler warnings (`-Wall -Wextra -Werror`) and clean resource management
+- Built a POSIX-compliant Unix shell from scratch in C
+- Full foreground & background job control (`fg`, `bg`, Ctrl-C, Ctrl-Z)
+- Supports pipes, I/O redirection, background execution, and sequencing
+- Uses process groups and terminal control (`setpgid`, `tcsetpgrp`)
+- Signal-safe design using `sigaction`
+- Persistent command history across sessions
+- Compiled with strict warnings (`-Wall -Wextra -Werror`)
 
-> This project was built to deeply understand Unix process management and shell internals.
+## Origin
 
-> **Origin**  
-> This project was originally developed as part of the  
-> **CS3 – Operating Systems & Networks (Monsoon 2025)** course at IIIT Hyderabad.
->
-> This public repository is a cleaned, documented, and standalone version
-> maintained for learning and demonstration purposes.
+This project was **designed and implemented entirely by me** as part of the  
+**CS3 – Operating Systems & Networks (Monsoon 2025)** course at IIIT Hyderabad.
+
+This repository is a cleaned, documented, standalone public version of the work.
 
 ## How to Build and Run
 
@@ -31,54 +28,31 @@ This project demonstrates **real operating-system level programming**, including
 - Make
 - Unix-like operating system (Linux, macOS, WSL)
 
-### Build Instructions
+### Build
 
-1. **Clean and build from scratch:**
+```bash
+make clean && make
+```
 
-   ```bash
-   make clean && make
-   ```
+Output: The compiled binary is `shell.out`
 
-   This removes all previous build artifacts and compiles the shell.
+### Run
 
-2. **Quick build (if already clean):**
+```bash
+./shell.out
+```
 
-   ```bash
-   make
-   ```
+Or build and run in one command:
 
-3. **Build with debug symbols:**
+```bash
+make run
+```
 
-   ```bash
-   make debug
-   ```
+### Exit
 
-4. **Clean build artifacts:**
-   ```bash
-   make clean
-   ```
+Press `Ctrl-D` (EOF). The shell will print "logout" and exit.
 
-**Output:** The compiled binary is `shell.out`
-
-### Running the Shell
-
-1. **Start the shell:**
-
-   ```bash
-   ./shell.out
-   ```
-
-2. **Or build and run in one command:**
-
-   ```bash
-   make run
-   ```
-
-3. **Exit the shell:**
-   - Press `Ctrl-D` (EOF)
-   - The shell will print "logout" and exit
-
-### First Run Example
+### Example
 
 ```bash
 # Build the shell
@@ -106,7 +80,6 @@ logout
 The shell can execute any external command available in your system PATH:
 
 ```bash
-# Execute system commands
 <user@host:~> ls -la
 <user@host:~> cat file.txt
 <user@host:~> grep pattern file.txt
@@ -120,8 +93,6 @@ The shell can execute any external command available in your system PATH:
 #### `hop` - Change Directory
 
 **Syntax:** `hop [~ | . | .. | - | path]`
-
-Changes the current working directory.
 
 **Arguments:**
 
@@ -147,8 +118,6 @@ Changes the current working directory.
 #### `reveal` - List Directory Contents
 
 **Syntax:** `reveal [-a] [-l] [~ | . | .. | - | path]`
-
-Lists files and directories in the specified directory.
 
 **Flags:**
 
@@ -206,8 +175,6 @@ project1 project2
 
 **Syntax:** `log [purge | execute <index>]`
 
-Manages command history with persistent storage.
-
 **Subcommands:**
 
 - No arguments: Print all stored commands (oldest to newest)
@@ -249,8 +216,6 @@ hop ~
 
 **Syntax:** `activities`
 
-Lists all processes spawned by the shell that are still running or stopped.
-
 **Output Format:** `[pid] : command_name - State`
 
 **Examples:**
@@ -284,8 +249,6 @@ sleep 100
 
 **Syntax:** `ping <pid> <signal_number>`
 
-Sends a signal to a process with the specified PID.
-
 **Examples:**
 
 ```bash
@@ -312,8 +275,6 @@ Sent signal 47 to process with pid 12345
 #### `fg` - Bring Job to Foreground
 
 **Syntax:** `fg [job_number]`
-
-Brings a background or stopped job to the foreground.
 
 **Examples:**
 
@@ -344,8 +305,6 @@ sleep 100
 #### `bg` - Resume Job in Background
 
 **Syntax:** `bg [job_number]`
-
-Resumes a stopped background job.
 
 **Examples:**
 
@@ -384,8 +343,6 @@ sleep 100
 
 **Syntax:** `command1 | command2 | ... | commandN`
 
-Connects the output of one command to the input of the next.
-
 **Examples:**
 
 ```bash
@@ -399,18 +356,9 @@ Connects the output of one command to the input of the next.
 <user@host:~> ls -la | grep ".txt" | sort | head -5
 ```
 
-**How it works:**
-
-- Creates pipes using `pipe()` system call
-- Forks separate process for each command
-- Connects stdout of command[i] to stdin of command[i+1]
-- Waits for all processes in pipeline to complete
-
 #### Input Redirection (`<`)
 
 **Syntax:** `command < filename`
-
-Reads input from a file instead of terminal.
 
 **Examples:**
 
@@ -422,19 +370,11 @@ Reads input from a file instead of terminal.
 <user@host:~> sort < data.txt
 ```
 
-**Features:**
-
-- Opens file with `O_RDONLY` flag
-- Redirects `STDIN_FILENO` using `dup2()`
-- Multiple input redirections: only last one takes effect
-
 **Error:** `No such file or directory` if file doesn't exist.
 
 #### Output Redirection (`>` and `>>`)
 
 **Syntax:** `command > filename` or `command >> filename`
-
-Writes output to a file instead of terminal.
 
 **Examples:**
 
@@ -451,8 +391,8 @@ Writes output to a file instead of terminal.
 
 **Features:**
 
-- `>`: Creates/overwrites file (`O_TRUNC`)
-- `>>`: Appends to file (`O_APPEND`)
+- `>`: Creates/overwrites file
+- `>>`: Appends to file
 - Multiple output redirections: only last one takes effect
 
 **Error:** `Unable to create file for writing` if file cannot be created.
@@ -477,8 +417,6 @@ Writes output to a file instead of terminal.
 
 **Syntax:** `command1 ; command2 ; ... ; commandN`
 
-Executes commands one after another.
-
 **Examples:**
 
 ```bash
@@ -502,8 +440,6 @@ Third
 #### Background Execution (`&`)
 
 **Syntax:** `command &`
-
-Runs command in background without waiting.
 
 **Examples:**
 
@@ -593,206 +529,23 @@ Exits the shell.
 logout
 ```
 
-## Technical Overview
+## Internals
 
-This codebase implements a fully functional command-line shell with the following capabilities:
-
-- **Command parsing and execution** using recursive descent parsing
-- **Process management** with fork/exec, process groups, and job control
-- **I/O redirection** using file descriptor manipulation
-- **Inter-process communication** via pipes
-- **Signal handling** for job control (SIGINT, SIGTSTP, SIGCONT)
-- **Background job management** with status tracking
-- **Command history** with persistent storage
-
-## Key Technical Components
-
-### Command Parser (`parser.c`)
-
-Implements a recursive descent parser for a context-free grammar that handles command sequences (`;`), background execution (`&`), pipes (`|`), and input/output redirection (`<`, `>`, `>>`). The parser validates syntax and rejects malformed commands before execution.
-
-### Process Execution Engine (`execute.c`)
-
-Core execution system handling:
-
-- **Process creation and execution** using `fork()` and `execvp()`
-- **Full job control** via process groups and terminal ownership (`setpgid`, `tcsetpgrp`)
-- **I/O redirection**: Opens files with appropriate flags (`O_RDONLY`, `O_TRUNC`, `O_APPEND`), redirects file descriptors using `dup2()`, and properly closes descriptors to prevent leaks
-- **Pipeline implementation**: Creates pipes with `pipe()`, forks separate processes for each command, connects stdout of command[i] to stdin of command[i+1], and waits for all processes to complete
-- **Error handling**: Validates file existence and command availability before execution
-
-### Job Management System (`jobs.c`)
-
-Tracks and manages background/foreground processes:
-
-- Maintains array of active jobs with state (Running/Stopped)
-- Assigns unique job IDs to each background process
-- Monitors job completion using `waitpid()` with `WNOHANG` flag
-- Detects stopped/continued processes using `WIFSTOPPED()` and `WIFCONTINUED()`
-- Automatically removes terminated jobs and prints completion notifications
-
-### Signal Handling (`signals.c`)
-
-Implements signal handlers for job control:
-
-- **SIGINT (Ctrl-C)**: Installs handler using `sigaction()`, forwards signal to foreground process group, shell remains responsive
-- **SIGTSTP (Ctrl-Z)**: Stops foreground process group, moves stopped process to background job list, updates job state
-- **Process Group Management**: Tracks foreground process group ID, uses `kill(-pgid, signal)` to signal entire process groups, manages terminal control transfer
-
-### Command History (`history.c`)
-
-Persistent command history system:
-
-- Stores commands in `~/.cshell_history` file
-- Loads history on shell startup, saves after each command execution
-- Implements FIFO eviction (max 15 commands)
-- Filters duplicate consecutive commands and excludes commands containing "log"
-- Supports history execution by index
-
-## Architecture
-
-### Code Organization
-
-```
-shell/
-├── include/          # Header files defining interfaces
-│   ├── shell.h      # Core data structures (shell_state, bg_job)
-│   ├── parser.h     # Parser interface
-│   ├── execute.h    # Execution engine interface
-│   ├── jobs.h       # Job management interface
-│   ├── signals.h    # Signal handling interface
-│   └── cmd_*.h      # Built-in command interfaces
-├── src/
-│   ├── main.c       # Main loop, input handling, command dispatch
-│   ├── parser.c     # Grammar parser implementation
-│   ├── execute.c    # Command execution with pipes/redirection
-│   ├── jobs.c       # Job tracking and monitoring
-│   ├── signals.c    # Signal handler implementations
-│   ├── history.c    # History persistence
-│   ├── prompt.c     # Prompt display with path formatting
-│   ├── runner.c     # Command sequence execution (; and &)
-│   └── cmd_*.c      # Built-in command implementations
-└── Makefile         # Build configuration
-```
-
-### Data Structures
-
-**`shell_state`** - Global shell state:
-
-- Home directory path
-- Previous directory for navigation
-- Command history array
-- Background jobs array
-- Next job ID counter
-
-**`bg_job`** - Background job information:
-
-- Process ID and process group ID
-- Job ID
-- Command string
-- Active flag
-- State (Running/Stopped)
-
-### Execution Flow
-
-1. **Input Loop** (`main.c`):
-
-   - Displays prompt
-   - Reads user input with `getline()`
-   - Checks for completed background jobs
-   - Parses command syntax
-   - Executes command sequence
-
-2. **Command Parsing** (`parser.c`):
-
-   - Validates syntax against grammar
-   - Returns success/failure
-
-3. **Command Execution** (`runner.c`):
-
-   - Splits command sequence by `;` and `&`
-   - Determines if command needs execution engine (has pipes/redirection)
-   - Routes built-in commands to handlers
-   - Routes external commands to execution engine
-
-4. **Process Execution** (`execute.c`):
-
-   - Parses command for redirections
-   - Creates pipes if needed
-   - Forks child processes
-   - Sets up I/O redirection
-   - Executes command with `execvp()`
-   - Manages process groups and terminal control
-
-5. **Job Monitoring** (`jobs.c`):
-   - Periodically checks job status
-   - Updates job states
-   - Removes completed jobs
-   - Prints completion notifications
-
-## Systems Programming Concepts Demonstrated
-
-### Process Management
-
-- Process creation with `fork()` and `execvp()`
-- Process group management with `setpgid()`
-- Process waiting with `waitpid()` and status checking
-- Process state tracking (running, stopped, terminated)
-
-### Inter-Process Communication
-
-- Pipe creation and management
-- File descriptor duplication with `dup2()`
-- Proper file descriptor cleanup
-
-### Signal Handling
-
-- Signal handler installation with `sigaction()`
-- Signal forwarding to process groups
-- Terminal control with `tcsetpgrp()`
-- Signal-safe programming practices
-
-### File I/O
-
-- File opening with various flags (`O_RDONLY`, `O_WRONLY`, `O_CREAT`, `O_TRUNC`, `O_APPEND`)
-- Directory operations (`opendir()`, `readdir()`, `closedir()`)
-- File descriptor management
-
-### Memory Management
-
-- Dynamic string allocation with `getline()`
-- Proper cleanup of allocated resources
-- Buffer management for command parsing
-
-## Compilation Details
-
-- **Compiler**: GCC
-- **Standard**: C99
-- **POSIX Compliance**: POSIX.1-2008
-- **Flags**: `-Wall -Wextra -Werror` (strict warnings)
-- **Features**: Uses POSIX and X/Open extensions
-- **Tested on**: Linux (Ubuntu 22.04), WSL2
-
-## Technical Highlights
-
-- **Zero memory leaks**: Proper cleanup of all allocated resources
-- **Robust error handling**: Validates inputs and handles failures gracefully
-- **Process group management**: Proper terminal control for foreground/background jobs
-- **Signal safety**: Uses `sig_atomic_t` for signal handler communication
-- **File descriptor hygiene**: Closes all file descriptors to prevent leaks
-- **Persistent state**: Command history survives shell restarts
-- **Concurrent job management**: Tracks multiple background jobs simultaneously
+Detailed architecture and implementation notes are available in  
+[`docs/INTERNALS.md`](docs/INTERNALS.md).
 
 ## Known Limitations
 
-- No advanced shell scripting (loops, conditionals)
-- No glob expansion or environment variable substitution
-- Designed for learning OS internals, not as a production shell
+- No shell scripting (loops, conditionals)
+- No globbing or environment variable expansion
+- Designed for learning OS internals, not production use
 
-## Code Quality
+## Compilation & Code Quality
 
+- **Compiler**: GCC with C99 standard
+- **POSIX Compliance**: POSIX.1-2008
+- **Flags**: `-Wall -Wextra -Werror` (strict warnings)
+- **Tested on**: Linux (Ubuntu 22.04), WSL2
 - Modular design with clear separation of concerns
-- Header files define clean interfaces
-- Consistent error handling patterns
-- Well-structured data types and state management
-- Production-ready code with proper resource management
+- Zero memory leaks with proper resource cleanup
+- Robust error handling and signal-safe design

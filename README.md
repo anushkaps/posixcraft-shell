@@ -16,6 +16,13 @@ This project demonstrates **real operating-system level programming**, including
 
 > This project was built to deeply understand Unix process management and shell internals.
 
+> **Origin**  
+> This project was originally developed as part of the  
+> **CS3 – Operating Systems & Networks (Monsoon 2025)** course at IIIT Hyderabad.
+>
+> This public repository is a cleaned, documented, and standalone version
+> maintained for learning and demonstration purposes.
+
 ## How to Build and Run
 
 ### Prerequisites
